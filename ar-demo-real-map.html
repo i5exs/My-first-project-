@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مرافق ضيف الرحمن، الخريطة الحقيقية</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F1E7;--fg:#10322B;--card:#EADFC8;--gold:#C9A24B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10322B;--fg:#F6F1E7;--card:#1B4A40}}
+:root[data-theme="dark"]{--bg:#10322B;--fg:#F6F1E7;--card:#1B4A40}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:'Cairo',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 14px 8px}
+h1{font-size:20px;margin:0 0 8px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:0 0 auto;border:0;border-radius:999px;padding:10px 16px;font:700 16px 'Cairo',sans-serif;background:var(--card);color:var(--fg)}
+.chip.on{background:var(--gold);color:#10322B}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#10322B;touch-action:none}
+#bg{position:absolute;inset:0;background:
+ linear-gradient(#87b7c9 0,#cfe0e4 46%,#8a8a84 46%,#55554f 100%);}
+#bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 70px,rgba(255,255,255,.18) 70px 74px);-webkit-mask:linear-gradient(transparent 46%,#000 46%);mask:linear-gradient(transparent 46%,#000 46%)}
+#vid,#c{position:absolute;inset:0;width:100%;height:100%}
+#vid{object-fit:cover}
+#c{pointer-events:none}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:#10322Bcc;color:#F6F1E7;border-radius:14px;padding:6px 14px;font-weight:700;font-size:18px}
+#ind{position:absolute;bottom:14px;left:50%;margin-left:-28px;width:56px;height:56px;border-radius:50%;background:#10322Bcc;color:#C9A24B;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800}
+#msg{position:absolute;top:56px;left:10px;right:10px;background:#10322Bdd;color:#F6F1E7;border-radius:12px;padding:10px 14px;font-size:15px}
+#msg:empty{display:none}
+footer{padding:12px 14px 14px}
+#say{background:var(--card);border-radius:18px;padding:14px 16px;font-size:28px;font-weight:800;text-align:center;margin-bottom:10px}
+.row{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:16px;font:800 20px 'Cairo',sans-serif;background:var(--gold);color:#10322B}
+.btn.alt{background:var(--card);color:var(--fg)}
+.hint{font-size:14px;margin:8px 0 0;opacity:.8;text-align:center}
+.chips.sm{margin-top:6px}.chips.sm .chip{padding:6px 14px;font-size:14px}
+.btn.red{background:#C0392B;color:#fff}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:9}
+#modal[hidden]{display:none}
+.mbox{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.mbox h2{margin:0 0 8px;font-size:22px}.mbox p{font-size:17px;margin:0 0 10px;line-height:1.6}
+.mbox input,.mbox select{width:100%;box-sizing:border-box;font:16px 'Cairo',sans-serif;padding:12px;border-radius:12px;border:2px solid var(--card);margin:6px 0 10px;background:var(--bg);color:var(--fg)}
+#share{top:52px;background:#1E6B52}
+#share[hidden]{display:none}
+#bg.photo::after{display:none}
+#minimap{position:absolute;bottom:12px;inset-inline-start:10px;width:124px;height:124px;border-radius:16px;overflow:hidden;border:2px solid #C9A24B;background:#E9E2D0;z-index:3}
+#minimap.big{inset:0;width:100%;height:100%;border-radius:0;border:0}
+#minimap:not(.big) .lb{display:none}
+#minimap text{font-family:'Cairo',sans-serif;fill:#10322B;font-weight:700}
+
+/* ===== تصميم ثان: شاشة كاملة وأزرار صغيرة ===== */
+body{position:relative}
+header{position:absolute;top:0;inset-inline:0;z-index:5;padding:8px 10px 14px;background:linear-gradient(#10322Bee,#10322B00)}
+h1{font-size:15px;margin:0 0 5px;color:#F6F1E7}
+.chips{gap:6px}
+.chip{padding:5px 12px;font-size:13px;background:#ffffff2e;color:#F6F1E7;backdrop-filter:blur(6px)}
+.chip.on{background:#C9A24B;color:#10322B}
+.chips.sm{margin-top:4px}.chips.sm .chip{padding:3px 10px;font-size:12px}
+#stage{position:absolute;inset:0;flex:none}
+footer{position:absolute;bottom:0;inset-inline:0;z-index:5;padding:30px 10px 12px;display:flex;flex-wrap:wrap;gap:6px;background:linear-gradient(#10322B00,#10322Bee 45%)}
+footer .row{display:contents}
+#say{width:100%;box-sizing:border-box;font-size:18px;padding:8px 14px;border-radius:999px;margin:0 0 2px;background:#F6F1E7ee;color:#10322B}
+.btn{flex:0 0 auto;padding:7px 14px;font-size:13px;border-radius:999px}
+.btn.alt{background:#ffffffd9;color:#10322B}
+footer .hint{display:none}
+.mbox .btn{padding:10px 20px;font-size:15px}
+.mbox .row{display:flex;gap:8px}
+.badge{top:92px;font-size:14px;padding:4px 10px}
+#share{top:126px}
+#minimap{top:92px;bottom:auto;inset-inline-start:auto;inset-inline-end:10px;width:96px;height:96px}
+#ind{bottom:120px;width:44px;height:44px;margin-left:-22px;font-size:24px}
+#msg{top:150px;font-size:14px}
+.mmx{display:none;position:absolute;top:8px;inset-inline-start:8px;z-index:1001;border:0;border-radius:999px;padding:6px 14px;font:700 13px 'Cairo',sans-serif;background:#C9A24B;color:#10322B}
+#minimap.big .mmx{display:block}
+#minimap{font-family:'Cairo',sans-serif}
+</style>
+</head>
+<body>
+<header>
+<h1>مرافق ضيف الرحمن</h1>
+<div class="chips" id="chips"></div>
+<div class="chips sm" id="langs"></div>
+</header>
+<div id="stage">
+<div id="bg"></div>
+<video id="vid" playsinline muted hidden></video>
+<canvas id="c"></canvas>
+<div class="badge" id="dist"></div>
+<div class="badge" id="share" hidden></div>
+<div id="ind">↑</div>
+<div id="msg"></div>
+</div>
+<footer>
+<div id="say">اتجه للأمام</div>
+<div class="row">
+<button class="btn" id="cam">فتح الكاميرا</button>
+<button class="btn alt" id="voice">الصوت: مطفأ</button>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="gps">تفعيل GPS</button><button class="btn alt" id="map" hidden>افتح الخريطة</button></div>
+<div class="row" style="margin-top:10px"><button class="btn red" id="sos">طوارئ</button><button class="btn alt" id="fam">المرافق العائلي</button></div>
+<p class="hint">بدون حساس اتجاه، اسحب الشاشة يمينًا ويسارًا لتدوير الاتجاه</p>
+</footer>
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+<div id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const D={haram:{n:{ar:'الحرم',en:'Haram',ur:'حرم'},b:40,m:450,lat:21.4225,lon:39.8262},hotel:{n:{ar:'الفندق',en:'Hotel',ur:'ہوٹل'},b:200,m:300,q:'فندق'},wc:{n:{ar:'دورات المياه',en:'Restrooms',ur:'واش روم'},b:120,m:80,q:'دورات مياه'},med:{n:{ar:'مركز الإسعاف',en:'First aid',ur:'ابتدائی طبی امداد'},b:300,m:150,q:'مركز إسعاف'}};
+const T={ar:{go:'امشِ للأمام',back:'لف للخلف',r:'لف يمينًا',l:'لف يسارًا',to:'نحو',m:'م',v:'ar-SA'},en:{go:'Go straight',back:'Turn around',r:'Turn right',l:'Turn left',to:'to',m:'m',v:'en-US'},ur:{go:'سیدھا چلیں',back:'پیچھے مڑیں',r:'دائیں مڑیں',l:'بائیں مڑیں',to:'کی طرف',m:'میٹر',v:'ur-PK'}};
+let cur='haram',lang='ar',heading=0,sensor=false,voice=false,lastSay='',pos=null;
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cv=$('c'),vid=$('vid'),bg=$('bg');
+
+// destination chips
+function buildChips(){
+  $('chips').innerHTML='';
+  Object.keys(D).forEach(k=>{
+    const b=document.createElement('button');b.className='chip'+(k===cur?' on':'');b.textContent=D[k].n[lang];
+    b.onclick=()=>{cur=k;buildChips();place();update();};
+    $('chips').appendChild(b);
+  });
+}
+buildChips();
+
+// three.js scene
+const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(62,1,.1,100);cam.position.set(0,1.6,0);
+scene.add(new THREE.AmbientLight(0xffffff,.75));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2,6,3);scene.add(dl);
+
+const sh=new THREE.Shape();
+[[0,.9],[.9,0],[.9,-.35],[0,.55],[-.9,-.35],[-.9,0]].forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+const geo=new THREE.ExtrudeGeometry(sh,{depth:.14,bevelEnabled:false});
+geo.rotateX(-Math.PI/2);
+
+const path=new THREE.Group();scene.add(path);
+const arrows=[];
+for(let i=0;i<6;i++){
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xC9A24B,transparent:true}));
+  m.scale.set(.85,1,.85);m.position.set(0,.03,-(2.5+i*2.2));
+  path.add(m);arrows.push(m);
+}
+// destination marker
+const pin=new THREE.Group();
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.5,1,24),new THREE.MeshLambertMaterial({color:0xE0462F}));
+cone.rotation.x=Math.PI;cone.position.y=.5;
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.5,24,16),new THREE.MeshLambertMaterial({color:0xE0462F}));
+ball.position.y=1.4;
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,9,12),new THREE.MeshBasicMaterial({color:0xC9A24B,transparent:true,opacity:.35}));
+beam.position.y=4.5;
+pin.add(cone,ball,beam);pin.position.set(0,0,-18);path.add(pin);
+
+function place(){path.rotation.y=-eff().b*Math.PI/180}
+place();
+
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);resize();
+
+function loop(t){
+  t/=1000;
+  arrows.forEach((a,i)=>{
+    a.material.opacity=.3+.7*Math.max(0,Math.sin(t*3.2-i*.75));
+    a.position.y=.03+.05*Math.sin(t*3-i*.5);
+  });
+  pin.position.y=.25*Math.sin(t*2);
+  ball.rotation.y=t;
+  renderer.render(scene,cam);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// instruction logic
+function update(){
+  const d=eff();if(typeof mapUpdate==='function')mapUpdate();
+  cam.rotation.y=-heading*Math.PI/180;
+  if(!bg.classList.contains('photo'))bg.style.backgroundPosition=(-heading*8)+'px 0';
+  const rel=((d.b-heading+540)%360)-180;
+  const t=T[lang];let s;
+  if(Math.abs(rel)<20)s=t.go;
+  else if(Math.abs(rel)>135)s=t.back;
+  else s=rel>0?t.r:t.l;
+  $('say').textContent=s+' '+t.to+' '+d.n[lang];
+  $('dist').textContent=d.n[lang]+' · '+(d.m>=1000?(d.m/1000).toFixed(1)+' km':d.m+' '+t.m)+(pos&&D[cur].lat!=null?' · GPS':'');
+  $('ind').style.transform='rotate('+rel+'deg)';
+  {const f=s+' '+t.to+' '+d.n[lang];if(voice&&f!==lastSay){lastSay=f;speak(f);}}
+}
+let voices=[];
+try{const lv=()=>{voices=speechSynthesis.getVoices();};lv();speechSynthesis.onvoiceschanged=lv;}catch(e){}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.18);}catch(e){}}
+function note(m){$('msg').textContent=m;clearTimeout(note.t);note.t=setTimeout(()=>{$('msg').textContent='';},6000);}
+function speak(t){
+  if(!('speechSynthesis' in window)){note('هذا المتصفح لا يدعم النطق. افتح الصفحة في Safari أو Chrome.');beep();return;}
+  try{
+    const L=T[lang].v,u=new SpeechSynthesisUtterance(t);u.lang=L;
+    const v=voices.find(x=>x.lang.replace('_','-')===L)||voices.find(x=>x.lang.toLowerCase().startsWith(L.slice(0,2)));
+    if(v)u.voice=v;
+    else{beep();$('msg').textContent='جهازك ما عنده صوت لهذه اللغة. ثبّته من إعدادات الجوال (إمكانية الوصول ثم المحتوى المنطوق ثم الأصوات).';setTimeout(()=>{if($('msg').textContent.startsWith('جهازك'))$('msg').textContent='';},7000);}
+    u.rate=.9;
+    u.onstart=()=>note('ينطق الآن: '+t);
+    u.onerror=ev=>note('خطأ في الصوت: '+(ev.error||'غير معروف'));
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    note('جاري النطق... (أصوات الجهاز: '+voices.length+')');
+  }catch(e){}
+}
+$('voice').onclick=()=>{
+  voice=!voice;lastSay='';$('voice').textContent='الصوت: '+(voice?'يعمل':'مطفأ');
+  if(voice){try{const z=new SpeechSynthesisUtterance(' ');z.volume=0;speechSynthesis.speak(z);}catch(e){}}
+  update();
+};
+
+// drag to rotate when no compass
+let dragX=null;
+stage.addEventListener('pointerdown',e=>{dragX=e.clientX});
+addEventListener('pointerup',()=>{dragX=null});
+addEventListener('pointermove',e=>{
+  if(dragX===null||sensor)return;
+  heading=(heading-(e.clientX-dragX)*.35+360)%360;dragX=e.clientX;update();
+});
+
+// camera + compass
+function onO(e){
+  let h=e.webkitCompassHeading;
+  if(h==null&&e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+  if(h==null)return;
+  sensor=true;heading=h;update();
+}
+$('cam').onclick=async()=>{
+  startOrient();
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'NoApi'};
+    let s;
+    try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+    catch(e1){if(e1.name==='NotAllowedError')throw e1;s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+    vid.srcObject=s;await vid.play();vid.hidden=false;bg.hidden=true;$('msg').textContent='';
+    $('cam').textContent='الكاميرا تعمل';
+  }catch(e){
+    const m={NotAllowedError:'الإذن مرفوض. فعّل الكاميرا للمتصفح من إعدادات الجوال ثم حاول مجددًا.',NoApi:'المتصفح يمنع الكاميرا داخل هذه الصفحة.',NotFoundError:'ما لقيت كاميرا في الجهاز.'}[e.name]||'تعذّر فتح الكاميرا.';
+    $('msg').innerHTML=m+' يمكنك التقاط صورة بدلها: <b id="snap" style="text-decoration:underline">التقاط صورة</b>';
+  }
+};
+function buildLangs(){
+  const w=$('langs');w.innerHTML='';
+  [['ar','العربية'],['en','English'],['ur','اردو']].forEach(([k,n])=>{
+    const b=document.createElement('button');b.className='chip'+(k===lang?' on':'');b.textContent=n;
+    b.onclick=()=>{lang=k;document.documentElement.dir=k==='en'?'ltr':'rtl';lastSay='';buildLangs();buildChips();update();};
+    w.appendChild(b);
+  });
+}
+buildLangs();
+
+// modals: emergency + family companion
+const modal=$('modal'),mbox=$('mbox');
+let famOn=false,famTimer=null;
+function show(h){mbox.innerHTML=h;modal.hidden=false;}
+function hide(){modal.hidden=true;}
+const OK='<button class="btn" id="x">حسنًا</button>';
+$('sos').onclick=()=>show('<h2>طلب مساعدة</h2><p>سيُرسل موقعك وطلب المساعدة لأقرب نقطة خدمة. (محاكاة للعرض)</p><div class="row"><button class="btn red" id="sosOk">أرسل الآن</button><button class="btn alt" id="x">إلغاء</button></div>');
+$('fam').onclick=()=>{
+  if(famOn){show('<h2>المرافق العائلي</h2><p>موقعك مشارك الآن مع أسرتك.</p><div class="row"><button class="btn red" id="famStop">إيقاف المشاركة</button><button class="btn alt" id="x">إغلاق</button></div>');return;}
+  show('<h2>المرافق العائلي</h2><p>هل توافق على مشاركة موقعك مع أحد أفراد أسرتك ليطمئن عليك؟ تقدر توقف المشاركة في أي لحظة، ولا نحفظ سجل تنقلاتك.</p><input id="famIn" placeholder="اسم قريبك أو رقم جواله"><select id="famDur"><option value="1">لمدة ساعة</option><option value="6">لمدة 6 ساعات</option><option value="24">حتى نهاية الرحلة</option></select><div class="row"><button class="btn" id="famOk">أوافق وأشارك</button><button class="btn alt" id="x">إلغاء</button></div>');
+};
+function stopFam(){famOn=false;clearTimeout(famTimer);$('share').hidden=true;$('fam').textContent='المرافق العائلي';}
+mbox.onclick=e=>{
+  const id=e.target.id;
+  if(id==='x')hide();
+  else if(id==='sosOk')show('<h2>تم إرسال الطلب ✓</h2><p>المساعدة في الطريق إليك. ابقَ في مكانك.</p>'+OK);
+  else if(id==='famStop'){stopFam();hide();}
+  else if(id==='famOk'){
+    const n=($('famIn').value||'').trim()||'قريبك',h=+$('famDur').value;
+    famOn=true;$('share').textContent='الموقع مشارك مع '+n;$('share').hidden=false;$('fam').textContent='المرافق: مشارك';
+    famTimer=setTimeout(stopFam,h*3600000);
+    show('<h2>تمت المشاركة ✓</h2><p>سيصل موقعك إلى '+n.replace(/[<>&]/g,'')+' عند توفر اتصال، وتتوقف المشاركة تلقائيًا بعد المدة.</p>'+OK);
+  }
+};
+function startOrient(){
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}
+  addEventListener('deviceorientationabsolute',onO,true);
+  addEventListener('deviceorientation',onO,true);
+}
+$('msg').onclick=e=>{if(e.target.id==='snap')$('photo').click();};
+$('photo').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  bg.classList.add('photo');bg.style.background='url('+URL.createObjectURL(f)+') center/cover';
+  bg.hidden=false;vid.hidden=true;$('msg').textContent='';
+};
+function eff(){
+  const d=D[cur];
+  if(pos&&d.lat!=null){
+    const r=Math.PI/180,p1=pos.lat*r,p2=d.lat*r,dl=(d.lon-pos.lon)*r;
+    const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+    const a=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+    return {n:d.n,b:(Math.atan2(y,x)/r+360)%360,m:Math.round(12742000*Math.asin(Math.sqrt(a)))};
+  }
+  return d;
+}
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){note('المتصفح لا يدعم تحديد الموقع.');return;}
+  note('جاري تحديد موقعك...');
+  navigator.geolocation.watchPosition(p=>{
+    pos={lat:p.coords.latitude,lon:p.coords.longitude};$('gps').textContent='GPS يعمل';place();update();
+  },e=>note(e.code===1?'الإذن مرفوض. فعّل الموقع للمتصفح من إعدادات الجوال.':'تعذّر تحديد الموقع.'),{enableHighAccuracy:true,maximumAge:2000});
+};
+$('map').onclick=()=>{
+  const d=D[cur];
+  const u=d.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+d.lat+','+d.lon+'&travelmode=walking':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.q);
+  show('<h2>الخريطة</h2><p>ستفتح تطبيق الخرائط بمسار المشي إلى الوجهة.</p><div class="row"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+u+'" target="_blank" rel="noopener">فتح الخريطة</a><button class="btn alt" id="x">إغلاق</button></div>');
+};
+// خريطة الحرم (مخطط مبسط شماله أعلى)
+const KL={lat:21.4225,lon:39.8262};
+function xy(a,o){return [150+(o-KL.lon)*103600*.3,150-(a-KL.lat)*111000*.3];}
+const safa=xy(21.4217,39.8277),marwa=xy(21.4254,39.8283),clk=xy(21.4189,39.8256);
+const mm=document.createElement('div');mm.id='minimap';
+mm.innerHTML='<svg viewBox="0 0 300 300" width="100%" height="100%">'
++'<rect width="300" height="300" fill="#E9E2D0"/>'
++'<rect x="92" y="98" width="130" height="108" rx="26" fill="#F6F1E7" stroke="#B9AD90" stroke-width="2"/>'
++'<line x1="'+safa[0]+'" y1="'+safa[1]+'" x2="'+marwa[0]+'" y2="'+marwa[1]+'" stroke="#C9A24B" stroke-width="9" stroke-linecap="round" opacity=".85"/>'
++'<circle cx="150" cy="150" r="18" fill="none" stroke="#B9AD90" stroke-width="5"/>'
++'<rect x="146" y="146" width="8" height="8" fill="#111"/>'
++'<circle id="dp" cx="150" cy="150" r="26" fill="none" stroke="#E0462F" stroke-width="3"/>'
++'<rect x="'+(clk[0]-7)+'" y="'+(clk[1]-10)+'" width="14" height="20" rx="3" fill="#7A7A72"/>'
++'<line id="rt" stroke="#E0462F" stroke-width="3" stroke-dasharray="6 4"/>'
++'<g id="ud"><path d="M0 0 L-16 -34 A36 36 0 0 1 16 -34 Z" fill="#2E86DE" opacity=".35"/><circle r="6" fill="#2E86DE" stroke="#fff" stroke-width="2"/></g>'
++'<g class="lb" text-anchor="middle" font-size="11">'
++'<text x="150" y="118">المطاف</text><text x="150" y="175" font-size="10">الكعبة</text><text x="120" y="92">المسجد الحرام</text>'
++'<text x="'+(safa[0]+22)+'" y="'+(safa[1]+4)+'">الصفا</text><text x="'+(marwa[0]+2)+'" y="'+(marwa[1]-9)+'">المروة</text>'
++'<text x="'+clk[0]+'" y="'+(clk[1]+24)+'">أبراج البيت</text>'
++'<text x="282" y="18">ش</text><text id="cap" x="150" y="294" font-size="10"></text></g></svg>';
+stage.appendChild(mm);
+mm.addEventListener('pointerdown',e=>e.stopPropagation());
+mm.onclick=()=>mm.classList.toggle('big');
+function mapUpdate(){
+  const u=pos?xy(pos.lat,pos.lon):[clk[0]-6,clk[1]-14];
+  const c=[Math.min(290,Math.max(10,u[0])),Math.min(290,Math.max(10,u[1]))];
+  const off=c[0]!==u[0]||c[1]!==u[1];
+  mm.querySelector('#ud').setAttribute('transform','translate('+c[0]+','+c[1]+') rotate('+heading+')');
+  const hr=cur==='haram',rt=mm.querySelector('#rt');
+  mm.querySelector('#dp').style.display=hr?'':'none';
+  if(hr&&!off){rt.setAttribute('x1',c[0]);rt.setAttribute('y1',c[1]);rt.setAttribute('x2',150);rt.setAttribute('y2',150);rt.style.display='';}else rt.style.display='none';
+  mm.querySelector('#cap').textContent=pos?(off?'موقعك خارج نطاق الخريطة':'موقعك الحالي (GPS)'):'موقع تجريبي قرب أبراج البيت · مخطط غير مقياس';
+}
+// خريطة حقيقية (Leaflet + OpenStreetMap)
+let lm=null,um=null,rl=null,placed=false;
+const KC=[21.4225,39.8262],SIM=[21.4195,39.8256];
+if(window.L){
+  mm.innerHTML='<button class="mmx" id="mmx">إغلاق</button>';
+  lm=L.map(mm,{zoomControl:false,attributionControl:true}).setView(KC,17);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lm);
+  L.circleMarker(KC,{radius:7,color:'#fff',weight:2,fillColor:'#111',fillOpacity:1}).addTo(lm).bindTooltip('الكعبة',{permanent:true,direction:'top'});
+  um=L.marker(SIM,{icon:L.divIcon({className:'',iconSize:[0,0],html:'<div id="uar" style="width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#2E86DE;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px">▲</div>'})}).addTo(lm);
+  rl=L.polyline([],{color:'#E0462F',weight:4,dashArray:'8 6'}).addTo(lm);
+  mm.onclick=()=>{if(!mm.classList.contains('big')){mm.classList.add('big');setTimeout(()=>lm.invalidateSize(),60);}};
+  mm.querySelector('#mmx').onclick=e=>{e.stopPropagation();mm.classList.remove('big');setTimeout(()=>lm.invalidateSize(),60);};
+  mapUpdate=function(){
+    const p=pos?[pos.lat,pos.lon]:SIM;
+    um.setLatLng(p);
+    const a=document.getElementById('uar');if(a)a.style.transform='rotate('+heading+'deg)';
+    rl.setLatLngs(cur==='haram'?[p,KC]:[]);
+    if(pos&&!placed&&L.latLng(p).distanceTo(KC)<3000){placed=true;lm.setView(p,17);}
+  };
+}else{
+  note('تعذّر تحميل الخريطة الحقيقية. تأكد من الاتصال بالإنترنت.');
+}
+update();
+</script>
+</body>
+</html>
